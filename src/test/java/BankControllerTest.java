@@ -23,7 +23,6 @@ class BankControllerTest {
     @Test
     void testTransferAuthenticated() {
         User admin = new User("admin", "123", "admin");
-        admin.password = "123";
 
         controller.transfer(admin, "123", "A1", "A2", 100);
 
