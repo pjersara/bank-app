@@ -55,7 +55,7 @@ class VulnerableSecurityUtils {
 
     public static String weakHash(String input) {
     try {
-        MessageDigest md = MessageDigest.getInstance("SHA-256"); // V1: stronger hash algorithm
+        MessageDigest md = MessageDigest.getInstance("MD5"); // weak hashing
         byte[] bytes = md.digest(input.getBytes());
         return Base64.getEncoder().encodeToString(bytes);
     } catch (Exception e) {
