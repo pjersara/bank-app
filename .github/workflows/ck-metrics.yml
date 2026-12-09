@@ -1,35 +1,65 @@
-name: CK Metrics
+name: CK Metrics Experiment
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Experiment version (v0-v6)'
+        required: true
+        type: choice
+        options:
+          - v0
+          - v1
+          - v2
+          - v3
+          - v4
+          - v5
+          - v6
 
 jobs:
   ck:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout selected version
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+          cache: maven
 
-      - name: Build CK fat jar
+      - name: Record application metadata
+        run: |
+          mkdir -p experiment-metadata
+          echo "${{ inputs.version }}" > experiment-metadata/version.txt
+          git rev-parse HEAD > experiment-metadata/commit-hash.txt
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > experiment-metadata/analysis-date.txt
+          java -version 2> experiment-metadata/java-version.txt
+          mvn -version > experiment-metadata/maven-version.txt
+
+      - name: Build CK
         run: |
           git clone https://github.com/mauricioaniche/ck.git ck-src
           cd ck-src
+          git rev-parse HEAD | tee ../experiment-metadata/ck-commit.txt
           mvn clean package -DskipTests
 
       - name: Run CK metrics
         run: |
           mkdir -p ck-output
-          java -jar ck-src/target/ck-*-jar-with-dependencies.jar src/main/java false 0 false ck-output
+          java -jar ck-src/target/ck-*-jar-with-dependencies.jar \
+            src/main/java false 0 false ck-output
 
-      - name: Upload metrics
+      - name: Upload CK metrics and metadata
         uses: actions/upload-artifact@v4
         with:
-          name: ck-output
-          path: ck-output
+          name: ck-${{ inputs.version }}
+          path: |
+            ck-output
+            experiment-metadata
