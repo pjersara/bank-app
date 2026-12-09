@@ -1,11 +1,20 @@
-name: SonarQube
+name: SonarQube Experiment
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Experiment version (v0-v6)'
+        required: true
+        type: choice
+        options:
+          - v0
+          - v1
+          - v2
+          - v3
+          - v4
+          - v5
+          - v6
 
 jobs:
   build:
@@ -13,8 +22,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout selected tag
+        uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.version }}
           fetch-depth: 0
 
       - name: Set up JDK 17
@@ -22,20 +33,30 @@ jobs:
         with:
           java-version: 17
           distribution: 'zulu'
+          cache: maven
 
-      - name: Cache SonarQube packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
+      - name: Record experiment metadata
+        run: |
+          echo "EXPERIMENT_VERSION=${{ inputs.version }}"
+          echo "GIT_COMMIT=$(git rev-parse HEAD)"
+          echo "ANALYSIS_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          java -version
+          mvn -version
 
-      - name: Cache Maven packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+      - name: Build, test and generate JaCoCo report
+        run: mvn -B clean verify
 
-      - name: Build and analyze
+      - name: Verify compiled bytecode
+        run: |
+          echo "Compiled classes:"
+          find target/classes -type f -name "*.class"
+
+      - name: SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=pjersara_bank-app
+        run: >
+          mvn -B
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.projectKey=pjersara_bank-app-${{ inputs.version }}
+          -Dsonar.java.binaries=target/classes
+          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
