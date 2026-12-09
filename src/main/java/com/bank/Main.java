@@ -54,14 +54,14 @@ class VulnerableSecurityUtils {
     }
 
     public static String weakHash(String input) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("MD5"); // weak hashing
-            byte[] bytes = md.digest(input.getBytes());
-            return Base64.getEncoder().encodeToString(bytes);
-        } catch (Exception e) {
-            return input;
-        }
+    try {
+        MessageDigest md = MessageDigest.getInstance("SHA-256"); // V1: stronger hash algorithm
+        byte[] bytes = md.digest(input.getBytes());
+        return Base64.getEncoder().encodeToString(bytes);
+    } catch (Exception e) {
+        return input;
     }
+}
 
     public static String getSecretKey() {
         return SECRET_KEY;
