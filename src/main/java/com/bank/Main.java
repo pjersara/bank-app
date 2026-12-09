@@ -5,14 +5,28 @@ import java.security.MessageDigest;
 // ===================== MODEL =====================
 class User {
     String username;
-    String password;
+    String passwordHash;
     String role;
     String sessionToken;
 
     public User(String username, String password, String role) {
         this.username = username;
-        this.password = password; // VULN: plaintext password
+        this.passwordHash = hashPassword(password); // V1: no plaintext password storage
         this.role = role;
+    }
+
+    private static String hashPassword(String password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = md.digest(password.getBytes());
+            return Base64.getEncoder().encodeToString(bytes);
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to hash password", e);
+        }
+    }
+
+    public boolean matchesPassword(String password) {
+        return passwordHash.equals(hashPassword(password));
     }
 }
 
@@ -55,7 +69,7 @@ class VulnerableSecurityUtils {
 
     public static String weakHash(String input) {
     try {
-        MessageDigest.getInstance("MD5"); // weak hashing
+        MessageDigest md = MessageDigest.getInstance("MD5"); // weak hashing
         byte[] bytes = md.digest(input.getBytes());
         return Base64.getEncoder().encodeToString(bytes);
     } catch (Exception e) {
@@ -73,7 +87,7 @@ class AuthService {
     public boolean login(User user, String password) {
         if (user == null || password == null) return false;
 
-        boolean success = password.equals(user.password);
+        boolean success = user.matchesPassword(password);
 
         if (success) {
             user.sessionToken = VulnerableSecurityUtils.generateWeakToken(user.username);
