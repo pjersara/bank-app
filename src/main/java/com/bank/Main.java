@@ -1,6 +1,7 @@
 import java.io.*;
 import java.util.*;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 
 // ===================== MODEL =====================
 class User {
@@ -63,9 +64,11 @@ class AccountRepository {
 class VulnerableSecurityUtils {
     private static final String SECRET_KEY = "SUPER_SECRET_123"; // hardcoded secret
 
-    public static String generateWeakToken(String username) {
-        return username + "_" + new Random().nextInt(9999); // predictable token
-    }
+   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+public static String generateWeakToken(String username) {
+    return username + "_" + SECURE_RANDOM.nextInt(9999); // V2: cryptographically secure PRNG
+}
 
     public static String weakHash(String input) {
     try {
