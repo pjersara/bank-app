@@ -114,20 +114,28 @@ class AccountService {
         this.repo = repo;
     }
 
-    public void deposit(String acc, double amount) {
-        Account a = repo.findById(acc);
-        if (a == null) throw new IllegalArgumentException("Account not found");
-
-        a.balance += amount; // no validation
+public void deposit(String acc, double amount) {
+    if (amount <= 0) {
+        throw new IllegalArgumentException("Amount must be positive");
     }
 
-    public void withdraw(String acc, double amount) {
-        Account a = repo.findById(acc);
-        if (a == null) throw new IllegalArgumentException("Account not found");
+    Account a = repo.findById(acc);
+    if (a == null) throw new IllegalArgumentException("Account not found");
 
-        if (a.balance < amount) throw new RuntimeException("Not enough funds");
-        a.balance -= amount;
+    a.balance += amount;
+}
+
+public void withdraw(String acc, double amount) {
+    if (amount <= 0) {
+        throw new IllegalArgumentException("Amount must be positive");
     }
+
+    Account a = repo.findById(acc);
+    if (a == null) throw new IllegalArgumentException("Account not found");
+
+    if (a.balance < amount) throw new RuntimeException("Not enough funds");
+    a.balance -= amount;
+}
 
     public void unsafeExport(String fileName) throws Exception {
         // VULN: path traversal
