@@ -93,9 +93,8 @@ class AuthService {
         boolean success = user.matchesPassword(password);
 
         if (success) {
-            user.sessionToken = VulnerableSecurityUtils.generateWeakToken(user.username);
-            System.out.println("LOGIN SUCCESS: " + user.username + " pass=" + password); // VULN log leakage
-        }
+    user.sessionToken = VulnerableSecurityUtils.generateWeakToken(user.username);
+}
 
         return success;
     }
