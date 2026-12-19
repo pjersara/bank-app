@@ -72,7 +72,7 @@ public static String generateWeakToken(String username) {
 
     public static String weakHash(String input) {
     try {
-        MessageDigest md = MessageDigest.getInstance("MD5"); // weak hashing
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
         byte[] bytes = md.digest(input.getBytes());
         return Base64.getEncoder().encodeToString(bytes);
     } catch (Exception e) {
