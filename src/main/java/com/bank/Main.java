@@ -139,14 +139,15 @@ public void withdraw(String acc, double amount) {
 
     public void unsafeExport(String fileName) throws Exception {
     File exportDirectory = new File("exports").getCanonicalFile();
+
+    if (!exportDirectory.exists() && !exportDirectory.mkdirs()) {
+        throw new IOException("Unable to create export directory");
+    }
+
     File outputFile = new File(exportDirectory, fileName).getCanonicalFile();
 
     if (!outputFile.toPath().startsWith(exportDirectory.toPath())) {
         throw new SecurityException("Invalid export path");
-    }
-
-    if (!exportDirectory.exists() && !exportDirectory.mkdirs()) {
-        throw new IOException("Unable to create export directory");
     }
 
     try (FileWriter fw = new FileWriter(outputFile)) {
