@@ -23,15 +23,16 @@ class AdvancedCoverageTest {
         controller = new BankController(auth, tx, loan);
     }
 
-    @Test
-    void testUnsafeExport() throws Exception {
-        String fileName = "test_accounts.txt";
-        accountService.unsafeExport(fileName);
+@Test
+void testUnsafeExport() throws Exception {
+    String fileName = "test_accounts.txt";
+    accountService.unsafeExport(fileName);
 
-        File file = new File(fileName);
-        assertTrue(file.exists());
-        file.delete();
-    }
+    File file = new File("exports", fileName);
+    assertTrue(file.exists());
+
+    file.delete();
+}
 
 @Test
 void testLoanAllowedForRegularUserDueToVulnerability() {
