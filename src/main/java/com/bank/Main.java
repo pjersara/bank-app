@@ -241,6 +241,6 @@ public class Main {
         controller.transfer(admin, "admin123", "A1", "A2", 100);
         controller.loan(normal, "pass1", "A2", 300);
 
-        accService.unsafeExport("../../../tmp/accounts.txt");
+        accService.unsafeExport("accounts.txt");
     }
 }
