@@ -138,13 +138,23 @@ public void withdraw(String acc, double amount) {
 }
 
     public void unsafeExport(String fileName) throws Exception {
-        // VULN: path traversal
-        FileWriter fw = new FileWriter(fileName);
+    File exportDirectory = new File("exports").getCanonicalFile();
+    File outputFile = new File(exportDirectory, fileName).getCanonicalFile();
+
+    if (!outputFile.toPath().startsWith(exportDirectory.toPath())) {
+        throw new SecurityException("Invalid export path");
+    }
+
+    if (!exportDirectory.exists() && !exportDirectory.mkdirs()) {
+        throw new IOException("Unable to create export directory");
+    }
+
+    try (FileWriter fw = new FileWriter(outputFile)) {
         for (Account acc : repo.findAll()) {
             fw.write(acc.accountNumber + ":" + acc.balance + "\n");
         }
-        fw.close();
     }
+}
 }
 
 class TransactionService {
